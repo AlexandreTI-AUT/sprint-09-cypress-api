@@ -1,20 +1,28 @@
-name: Hello World - GitHub Actions
+name: CI - Testes Cypress
 
 on:
     push:
         branches:
             - main
-    workflow_dispatch:
+    pull_request:
+        branches:
+            - main
 
 jobs:
-    saudacao:
+    testes-cypress:
         runs-on: ubuntu-latest
 
         steps:
-            - name: Exibir mensagem de boas-vindas
-              run: echo "🚀 Olá, Trilha QA Academy! Meu primeiro workflow está no ar!"
+            - name: Baixar o código do repositório
+              uses: actions/checkout@v7
 
-            - name: Verificar sistema operacional e data do runner
-              run: |
-                  uname -a
-                  date
+            - name: Configurar Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+
+            - name: Instalar dependências (build reproduzível)
+              run: npm ci
+
+            - name: Executar testes Cypress em modo Headless
+              run: npm run cy:run
