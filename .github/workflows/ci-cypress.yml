@@ -44,3 +44,26 @@ jobs:
       # 5. Executa a suíte Cypress em modo Headless
       - name: Executar testes Cypress em modo Headless
         run: npm run cy:run
+
+      # 6. Gera o dashboard HTML portátil (single-file) do Allure, mesmo se algum teste falhar
+      - name: Gerar relatório Allure
+        if: always()
+        run: npm run allure:generate
+
+      # 7. Salva o Allure Report para download na aba Actions
+      - name: Salvar Allure Report como Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 7
+
+      # 8. (Opcional - Sprint 08 Web E2E) Salva screenshots apenas se algum teste falhar
+      # - name: Salvar screenshots de falha como Artifact
+      #   if: failure()
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: cypress-screenshots
+      #     path: cypress/screenshots/
+      #     retention-days: 7
