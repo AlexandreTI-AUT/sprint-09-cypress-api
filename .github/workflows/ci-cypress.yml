@@ -1,28 +1,46 @@
 name: CI - Testes Cypress
 
 on:
-    push:
-        branches:
-            - main
-    pull_request:
-        branches:
-            - main
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch: # Habilita o botão "Run workflow" na aba Actions
+
+env:
+  CYPRESS_BASE_URL: https://serverest.dev
 
 jobs:
-    testes-cypress:
-        runs-on: ubuntu-latest
+  testes-cypress:
+    runs-on: ubuntu-latest
 
-        steps:
-            - name: Baixar o código do repositório
-              uses: actions/checkout@v7
+    steps:
+      # 1. Baixa o código do repositório
+      - name: Baixar o código do repositório
+        uses: actions/checkout@v7
 
-            - name: Configurar Node.js
-              uses: actions/setup-node@v7
-              with:
-                  node-version: 24
+      # 2. Configura Node.js 24 com cache automático do npm
+      - name: Configurar Node.js com cache do npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "npm"
 
-            - name: Instalar dependências (build reproduzível)
-              run: npm ci
+      # 3. Cache do binário do Cypress no Linux
+      - name: Cache do binário do Cypress
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            cypress-${{ runner.os }}-
 
-            - name: Executar testes Cypress em modo Headless
-              run: npm run cy:run
+      # 4. Instala exatamente as versões do package-lock.json
+      - name: Instalar dependências (build reproduzível)
+        run: npm ci
+
+      # 5. Executa a suíte Cypress em modo Headless
+      - name: Executar testes Cypress em modo Headless
+        run: npm run cy:run
